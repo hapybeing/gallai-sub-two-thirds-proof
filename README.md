@@ -1,7 +1,10 @@
 # A Universal Sub-Two-Thirds Path Decomposition Bound for Connected Graphs
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24948081.svg)](https://doi.org/10.5281/zenodo.24948081)
+
 **Author:** Gaurang Kumar (Independent Researcher, Bhagalpur, India)  
 **Date:** December 7, 2026  
+**DOI (v1.0.0):** [10.5281/zenodo.24948081](https://doi.org/10.5281/zenodo.24948081) (All versions: [10.5281/zenodo.24948080](https://doi.org/10.5281/zenodo.24948080))  
 **MSC 2020:** 05C70, 05C38  
 **Keywords:** Gallai's conjecture, path decomposition, cycle flowers, Lovász's theorem, Erdős Problem #583
 
@@ -48,6 +51,12 @@ Expected output:
 
 ALL VERIFICATION CHECKS PASSED.
 ```
+
+## Citation
+
+If you reference this preprint or verification suite, please cite:
+
+> Kumar, G. (2026). *A Universal Sub-Two-Thirds Path Decomposition Bound for Connected Graphs* (Version v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.24948081
 
 ## License
 
