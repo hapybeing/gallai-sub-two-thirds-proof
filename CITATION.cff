@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you cite this proof or verification suite, please cite it as below."
+type: software
+title: "A Universal Sub-Two-Thirds Path Decomposition Bound for Connected Graphs"
+authors:
+  - family-names: "Kumar"
+    given-names: "Gaurang"
+    email: "gaurangk.inbox@gmail.com"
+    affiliation: "Independent Researcher, Bhagalpur, India"
+date-released: "2026-12-07"
+license: MIT
+repository-code: "https://github.com/hapybeing/gallai-sub-two-thirds-proof"
+keywords:
+  - Gallai's conjecture
+  - path decomposition
+  - cycle flowers
+  - graph theory
+  - Erdos Problem 583

@@ -1,0 +1,21 @@
+{
+  "title": "A Universal Sub-Two-Thirds Path Decomposition Bound for Connected Graphs",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "We break the 2n/3 universal path decomposition barrier for all connected simple graphs (Gallai's conjecture; Erdos Problem #583) with no assumptions on maximum degree, girth, or degree ratio. Specifically, every finite simple graph G satisfies p(G) <= (37/72) n_o(G) + (2/3 - 1/84000) n_e(G) + (1/28000) kappa(G), yielding p(G) <= (2/3 - 1/336000) n for every connected simple graph on n >= 4 vertices. Includes the LaTeX manuscript and standalone Python 3 verification suite.",
+  "creators": [
+    {
+      "name": "Kumar, Gaurang",
+      "affiliation": "Independent Researcher, Bhagalpur, India"
+    }
+  ],
+  "keywords": [
+    "Gallai's conjecture",
+    "path decomposition",
+    "graph theory",
+    "cycle flowers",
+    "Lovasz theorem",
+    "Erdos Problem 583"
+  ],
+  "license": "MIT"
+}

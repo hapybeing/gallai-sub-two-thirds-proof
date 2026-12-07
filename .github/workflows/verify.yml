@@ -1,0 +1,19 @@
+name: Verify Proof Arithmetic and 4-Cycle Flower Cases
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run standalone verification suite
+        run: python3 verify_all.py
