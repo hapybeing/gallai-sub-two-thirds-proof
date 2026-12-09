@@ -1,0 +1,634 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24,62,112}
+\definecolor{accent}{RGB}{165,42,42}
+\definecolor{softbg}{RGB}{242,246,252}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={An Unconditional Sub-2/3 Bound for Gallai's Path Decomposition Conjecture},
+  pdfauthor={Gaurang Kumar}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textit{An Unconditional Sub-$2/3$ Bound for Gallai's Path Decomposition Conjecture}}
+\rhead{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{softbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{4pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{4pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\DeclareMathOperator{\rev}{rev}
+
+\title{\vspace{-12pt}\textbf{\color{primary}An Unconditional Sub-$\frac{2}{3}n$ Bound for Gallai's Path Decomposition Conjecture}}
+\author{Gaurang Kumar\\[3pt]\small Independent Researcher, Bhagalpur, India}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent Gallai's Path Decomposition Conjecture (1966; Erd\H{o}s Problem \#583) asserts that the edge set of every connected simple graph $G$ on $n$ vertices can be partitioned into at most $\lceil n/2 \rceil$ edge-disjoint simple paths. For general connected simple graphs without degree, girth, or expansion restrictions, the best universal upper bound has stood at $p(G) \le \lfloor 2n/3 \rfloor$ since Yan (1998) and Dean--Kouider (2000).
+
+We break the $\frac{2}{3}n$ barrier unconditionally: there exist explicit absolute constants $\varepsilon > 0$ and $n_0 \in \mathbb{N}$ such that every connected simple graph $G$ on $n \ge n_0$ vertices satisfies
+\[
+  p(G) \le \left(\frac{2}{3} - \varepsilon\right) n.
+\]
+Our proof is completely free of computer assistance and proceeds in three stages. First, we reduce the problem to connected Eulerian simple graphs via an apex-vertex construction combined with Dean--Kouider's parity bound. Second, we establish a \emph{Universal Bounded-Degree-Mass Theorem}: for every even constant $D \ge 4$ and every $\beta > 0$, any connected Eulerian graph with $|V_{\le D}(G)| \ge \beta n$ satisfies $p(G) \le (\frac{2}{3} - \varepsilon(D,\beta))n$. This combines a standalone \emph{Universal $V_2$ Theorem} ($p(G) \le \frac{2}{3}n - \frac{2}{51}|V_2(G)| + \frac{1}{6}$) with a \emph{Dyadic Buffer-Layer Hub Decomposition} and an exhaustive analysis of all light/heavy degree splits (using only the verified 5-cycle batch lemma of Chu--Wang (2025) and bypassing their Lemma~2.3). Third, we close the complementary \emph{High-Degree Bulk Regime} ($|V_{\ge D}(G)| \ge (1-\beta)n$) at $p(G) < 0.629\,n$ via Lov\'asz's decomposition, a self-contained \emph{Universal 4-Cycle Star Lemma}, and a new \emph{Simultaneous Leftmost-Hit + $z$-Split Absorption Lemma} iterated over proper color classes of the cycle intersection graph.
+\end{abstract}
+
+\tableofcontents
+\vspace{6pt}
+
+% ============================================================================
+\section{Introduction and Main Result}
+% ============================================================================
+
+Let $G = (V, E)$ be a finite simple graph on $n = |V(G)|$ vertices, and let $p(G)$ denote the \emph{path number} of $G$, the minimum number of edge-disjoint simple paths whose union is $E(G)$. In 1966, Tibor Gallai conjectured (as communicated by Lov\'asz~\cite{Lovasz1968} and recorded as Erd\H{o}s Problem \#583) that every connected simple graph $G$ on $n$ vertices satisfies
+\[
+  p(G) \le \left\lceil \frac{n}{2} \right\rceil.
+\]
+Despite sixty years of sustained progress on restricted graph classes, the universal upper bound for arbitrary connected simple graphs has remained stuck at $\lfloor 2n/3 \rfloor$. Lov\'asz~\cite{Lovasz1968} proved that every $n$-vertex simple graph decomposes into at most $\lfloor n/2 \rfloor$ edge-disjoint paths and cycles, immediately implying $p(G) \le n - 1$ (and proving Gallai's conjecture whenever $G$ has at most one vertex of even degree). Yan~\cite{Yan1998} and Dean--Kouider~\cite{DeanKouider2000} improved the universal bound to
+\[
+  p(G) \le \frac{u(G)}{2} + \left\lfloor \frac{2 g(G)}{3} \right\rfloor \le \left\lfloor \frac{2n}{3} \right\rfloor,
+\]
+where $u(G)$ and $g(G)$ denote the numbers of odd-degree and non-isolated even-degree vertices of $G$, respectively.
+
+Tighter bounds are known only under strong structural hypotheses: Harding and McGuinness~\cite{HardingMcGuinness2014} proved $p(G) \le \frac{u(G)}{2} + \lfloor \frac{g+1}{2g} g(G) \rfloor$ for graphs of girth at least $g$ (giving $\le \frac{5}{8}n$ for bipartite graphs); Chu, Fan, and Zhou~\cite{ChuFanZhou2022} proved $p(G) \le \lfloor 3n/5 \rfloor$ for all triangle-free graphs; Chu and Wang~\cite{ChuWang2025} extended $\lfloor 3n/5 \rfloor$ to graphs in which all triangles are at distance at least $3$; and Gir\~ao, Granet, K\"uhn, Lo, and Osthus~\cite{GiraoEtAl2021} proved the asymptotic Gallai bound $p(G) \le n/2 + o(n)$ for dense graphs with linear minimum degree $\delta(G) \ge \alpha n$. For general sparse or multi-scale graphs containing arbitrary triangles and unbounded maximum degree, however, no constant improvement over $\frac{2}{3}n$ was previously known.
+
+Our main theorem breaks the $\frac{2}{3}n$ barrier unconditionally for all sufficiently large connected simple graphs.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+There exist explicit absolute constants $\varepsilon > 0$ and $n_0 \in \mathbb{N}$ such that every connected simple graph $G$ on $n \ge n_0$ vertices satisfies
+\[
+  p(G) \le \left(\frac{2}{3} - \varepsilon\right) n.
+\]
+Specifically, choosing $D = 10^7$, $\beta = 10^{-3}$, and $M = 12 D^3 (D+1)^2$, the bound holds with
+\[
+  \varepsilon = \frac{10^{-3}}{120\, D (D+1)^2 M^{2D-1}} \qquad \text{and} \qquad n_0 = \left\lceil \frac{5}{\varepsilon} \right\rceil.
+\]
+\end{theorem}
+
+\takeaway{Key Structural Dichotomy}{Every connected Eulerian simple graph falls into one of two complementary regimes at fixed scale $(D, \beta) = (10^7, 10^{-3})$: either at least $\beta n$ vertices have degree $\le D$ (closed by Dyadic Buffer-Layer Hub Decomposition and our Universal $V_2$ Theorem), or at least $(1-\beta)n$ vertices have degree $> D$ (closed at $p(G) < 0.629\,n$ by Iterated Simultaneous Leftmost-Hit + $z$-Split Absorption).}
+
+\subsection{Architecture of the Proof}
+
+Figure~\ref{fig:architecture} displays the complete logical dependency graph of Theorem~\ref{thm:main}. Crucially, the global parameters $(L_0, \beta, D)$ are fixed first as absolute constants, ensuring zero circularity between the two regimes.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={rectangle, rounded corners=3pt, draw=primary, thick, fill=softbg, text width=6.4cm, align=center, inner sep=6pt, font=\small},
+  widebox/.style={rectangle, rounded corners=3pt, draw=primary, thick, fill=primary!12, text width=13.8cm, align=center, inner sep=7pt, font=\small},
+  subbox/.style={rectangle, rounded corners=3pt, draw=primary!80, fill=white, text width=6.4cm, align=center, inner sep=6pt, font=\footnotesize},
+  arr/.style={-{Stealth[length=2.5mm]}, thick, primary}
+]
+  \node[widebox] (start) {\textbf{Arbitrary Connected Simple Graph $G$ ($n \ge n_0$)}\\[2pt]
+    \footnotesize Step 0 (Theorem~\ref{thm:step0}): Reduce to Connected Eulerian Simple Graphs via Dean--Kouider~\cite{DeanKouider2000} + apex $v_0$ ($\varepsilon = \varepsilon_0/5$).};
+
+  \node[box, below=10mm of start, xshift=-3.7cm] (reg1) {\textbf{Regime I: Bounded-Degree Mass}\\[2pt]
+    $|V_{\le D}(G)| \ge \beta n$ ($D = 10^7,\; \beta = 10^{-3}$)};
+  \node[box, below=10mm of start, xshift=3.7cm] (reg2) {\textbf{Regime II: High-Degree Bulk}\\[2pt]
+    $|V_{\ge D}(G)| \ge (1 - \beta)n$};
+
+  \node[subbox, below=7mm of reg1] (sub1a) {\textbf{Subcase Ia ($|V_2| \ge \frac{\beta}{2}n$):} Theorem~\ref{thm:v2} (Universal $V_2$ Theorem, 5 buckets + Tree-Pairing Lemma~\ref{lem:tree-pairing})\\[4pt]
+    \textbf{Subcase Ib ($|V_{\{4,\dots,D\}}| \ge \frac{\beta}{2}n$):} Theorem~\ref{thm:27U} (Dyadic Buffer-Layer Hub Decomposition + all $(d,s,t)$ splits)};
+
+  \node[subbox, below=7mm of reg2] (sub2) {\textbf{Theorem~\ref{thm:high-deg}:} Lov\'asz~\cite{Lovasz1968} + Exact $4$-Star Peeling (Lemma~\ref{lem:4star}) + Iterated Leftmost-Hit + $z$-Split Absorption (Lemma~\ref{lem:zsplit})\\[4pt]
+    $\Longrightarrow\; p(G) < 0.629\,n \ll \frac{2}{3}n$};
+
+  \coordinate (midbot) at ($(sub1a.south -| start.south)$);
+  \node[widebox, below=10mm of midbot] (end) {\textbf{Theorem~\ref{thm:main}:} $p(G) \le \left(\frac{2}{3} - \varepsilon\right)n$ for all connected simple graphs on $n \ge n_0$ vertices.};
+
+  \draw[arr] (start.south) -- ++(0,-4.5mm) -| (reg1.north);
+  \draw[arr] (start.south) -- ++(0,-4.5mm) -| (reg2.north);
+  \draw[arr] (reg1) -- (sub1a);
+  \draw[arr] (reg2) -- (sub2);
+  \draw[arr] (sub1a.south) |- ([yshift=5mm]end.north) -- (end.north);
+  \draw[arr] (sub2.south) |- ([yshift=5mm]end.north) -- (end.north);
+\end{tikzpicture}
+\caption{Logical architecture of the proof of Theorem~\ref{thm:main}. All constants are fixed hierarchically ($L_0, \beta, D \to M(D) \to \varepsilon_0 \to \varepsilon \to n_0$) with zero circularity.}
+\label{fig:architecture}
+\end{figure}
+
+% ============================================================================
+\section{Preliminaries and Reduction to Eulerian Graphs}
+% ============================================================================
+
+For a simple graph $G$, we write $V_d(G) := \{v \in V(G) : d_G(v) = d\}$, $V_{\le D}(G) := \{v \in V(G) : d_G(v) \le D\}$, and $V_{\ge D}(G) := \{v \in V(G) : d_G(v) \ge D\}$. We denote by $O(G)$ the set of odd-degree vertices of $G$, with $u(G) := |O(G)|$, and by $g(G)$ the number of non-isolated even-degree vertices of $G$. A \emph{path} always means a simple path, and a \emph{cycle} always means a simple cycle.
+
+We rely on exactly three external results from the literature, stated explicitly for reference.
+
+\begin{theorem}[Lov\'asz~\cite{Lovasz1968}]\label{thm:lovasz}
+Every simple graph $G$ on $n$ vertices can be decomposed into edge-disjoint paths $\mathcal{P}_0$ and cycles $\mathcal{C}_0$ with $|\mathcal{P}_0| + |\mathcal{C}_0| \le \lfloor n/2 \rfloor$.
+\end{theorem}
+
+\begin{theorem}[Dean--Kouider~\cite{DeanKouider2000}; Yan~\cite{Yan1998}]\label{thm:dk}
+Every simple graph $G$ (connected or disconnected) satisfies
+\[
+  p(G) \le \frac{u(G)}{2} + \left\lfloor \frac{2 g(G)}{3} \right\rfloor \le \frac{2}{3}|V(G)| - \frac{1}{6}u(G).
+\]
+\end{theorem}
+
+\begin{lemma}[Chu--Fan--Liu~\cite{ChuFanLiu2021}, Lemma~2.1; Chu--Wang~\cite{ChuWang2025}, Lemma~2.2]\label{lem:cw22}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Chu--Fan--Liu~\cite{ChuFanLiu2021}):} If $P$ is a path and $C$ is a cycle edge-disjoint from $P$ in a simple graph with $|V(P) \cap V(C)| \le 4$, then $E(P) \cup E(C)$ decomposes into at most $2$ paths.
+  \item \emph{(Chu--Wang~\cite{ChuWang2025}, Lemma~2.2):} If $P$ is a path with $|V(P)| \le 4$ and $\mathcal{C}$ is a collection of pairwise edge-disjoint cycles, each edge-disjoint from $P$ and sharing a common vertex $v \in V(P)$, with $|V(P)| + |\mathcal{C}| \le 6$, then $E(P) \cup \bigcup_{C \in \mathcal{C}} E(C)$ decomposes into at most $|\mathcal{C}| + 1$ paths.
+\end{enumerate}
+In particular, taking $P = \{v\}$ ($|V(P)| = 1$) and partitioning any $q \ge 0$ edge-disjoint cycles sharing $v$ into $\lceil q/5 \rceil$ batches of size at most $5$, their union decomposes into at most $q + \lceil q/5 \rceil$ paths.
+\end{lemma}
+
+\begin{remark}[Bypassing Chu--Wang~\cite{ChuWang2025} Lemma~2.3]\label{rem:cw23}
+We deliberately do \emph{not} invoke Lemma~2.3 or Lemma~2.4 of~\cite{ChuWang2025} ($|\mathcal{C}| = 6$). Their proof of Lemma~2.3 asserts that if $V(C_i) \neq V(C_j)$ for two cycles sharing $v$, one can select a neighbor $u \in N_{C_i}(v) \setminus V(C_j)$, which fails when both neighbors of $v$ on $C_i$ lie in $V(C_j)$ while a non-neighbor vertex of $C_i$ lies outside $V(C_j)$. In contrast, Lemma~2.2 of~\cite{ChuWang2025} requires no such step, relies solely on Lemma~\ref{lem:cw22}(1) and simplicity of $G$, and suffices completely for our $5$-batch bound in Regime~I (while Regime~II uses our self-contained Lemma~\ref{lem:4star} and requires no citation of~\cite{ChuWang2025} at all).
+\end{remark}
+
+We now reduce Theorem~\ref{thm:main} to connected Eulerian simple graphs.
+
+\begin{theorem}[Step 0: Eulerian Reduction]\label{thm:step0}
+Suppose there exist $\varepsilon_0 > 0$ and $N_0 \ge 4$ such that every connected Eulerian simple graph $H$ on $m \ge N_0$ vertices satisfies $p(H) \le (\frac{2}{3} - \varepsilon_0)m$. Then every connected simple graph $G$ on $n \ge N_0$ vertices satisfies
+\[
+  p(G) \le \left(\frac{2}{3} - \frac{\varepsilon_0}{4}\right) n + 1.
+\]
+\end{theorem}
+
+\begin{proof}
+Set $\varepsilon_1 := \varepsilon_0 / 4$. Let $u = u(G) = |O(G)|$ be the (even) number of odd-degree vertices of $G$.
+\begin{itemize}
+  \item \textbf{Case 1 ($u \ge 6 \varepsilon_1 n$):} By Theorem~\ref{thm:dk}, $p(G) \le \frac{2}{3}n - \frac{1}{6}u \le (\frac{2}{3} - \varepsilon_1)n$.
+  \item \textbf{Case 2 ($u = 0$):} $G$ is already connected and Eulerian on $n \ge N_0$ vertices, so $p(G) \le (\frac{2}{3} - \varepsilon_0)n \le (\frac{2}{3} - \varepsilon_1)n$.
+  \item \textbf{Case 3 ($2 \le u < 6 \varepsilon_1 n$):} Form $G^*$ by adding a new vertex $v_0 \notin V(G)$ adjacent to every vertex of $O(G)$. Because $G$ is connected and $u \ge 2$ is even, $G^*$ is simple, connected, and Eulerian on $n + 1 \ge N_0$ vertices. Take a path decomposition $\mathcal{P}^*$ of $G^*$ of size $|\mathcal{P}^*| \le (\frac{2}{3} - \varepsilon_0)(n + 1)$. Let $k_{\mathrm{int}}$ and $k_{\mathrm{end}}$ be the numbers of paths in $\mathcal{P}^*$ containing $v_0$ internally and as an endpoint, respectively. Since $2 k_{\mathrm{int}} + k_{\mathrm{end}} = d_{G^*}(v_0) = u$, we have $k_{\mathrm{int}} \le u/2$. Deleting $v_0$ and its incident edges splits each of the $k_{\mathrm{int}}$ internal paths into $2$ paths and shortens or deletes endpoint paths, yielding a path decomposition of $G$ of size
+  \[
+    p(G) \le |\mathcal{P}^*| + \frac{u}{2} < \left(\frac{2}{3} - \varepsilon_0\right)(n + 1) + 3 \varepsilon_1 n = \left(\frac{2}{3} - \frac{\varepsilon_0}{4}\right) n + \left(\frac{2}{3} - \varepsilon_0\right) < \left(\frac{2}{3} - \varepsilon_1\right) n + 1. \qedhere
+  \]
+\end{itemize}
+\end{proof}
+
+% ============================================================================
+\section{Four Self-Contained Structural Lemmas}
+% ============================================================================
+
+This section collects four elementary, self-contained lemmas that power both regimes.
+
+\begin{lemma}[Universal 4-Cycle Star Lemma]\label{lem:4star}
+Let $C_1, C_2, C_3, C_4$ be four pairwise edge-disjoint cycles in a simple graph $G$ sharing a common vertex $u$. Then $p(C_1 \cup C_2 \cup C_3 \cup C_4) \le 5$.
+\end{lemma}
+
+\begin{proof}
+For each $i \in \{1,2,3,4\}$, let $a_i, b_i$ be the two neighbors of $u$ on $C_i$. Because $G$ is simple and the cycles are edge-disjoint, the eight vertices $a_1, b_1, \dots, a_4, b_4$ are pairwise distinct, and $u \notin N_{C_i}(x)$ whenever $x \in \{a_j, b_j\} \cap V(C_i)$ for $j \neq i$. Say that $j$ \emph{hits} $i$ if $\{a_j, b_j\} \cap V(C_i) \neq \emptyset$, and define the undirected hit-graph $G_{\mathrm{hit}}$ on $\{1,2,3,4\}$ with edge $ij \in E(G_{\mathrm{hit}})$ iff $j$ hits $i$ or $i$ hits $j$.
+
+\begin{enumerate}
+  \item \textbf{Case 1 ($\nu(G_{\mathrm{hit}}) = 2$, two disjoint hits):} Relabel so that $2$ hits $1$ and $3$ hits $4$, and choose $x_1 \in \{a_2, b_2\} \cap V(C_1)$ and $x_3 \in \{a_3, b_3\} \cap V(C_4)$. Pick $x_0 \in N_{C_1}(x_1) \setminus \{x_3\}$. If there exists $x_4 \in N_{C_4}(x_3) \setminus \{x_0, x_1\}$, set $P_5 := x_0 x_1 u x_3 x_4$. Otherwise $N_{C_4}(x_3) = \{x_0, x_1\}$, so $x_1 x_3 \in E(C_4)$, whence $x_1 x_3 \notin E(C_1)$ by edge-disjointness; thus the other neighbor $x_0' \in N_{C_1}(x_1) \setminus \{x_0\}$ avoids $\{x_0, x_1, u, x_3\}$, and $P_5 := x_0' x_1 u x_3 x_0$ is a $4$-edge simple path. In either case, $P_5$ uses exactly one edge from each of $C_1, C_2, C_3, C_4$, leaving $4$ simple paths plus $P_5$: $5$ paths total.
+
+  \item \textbf{Case 2 (Directed Hamiltonian miss-path):} Suppose after relabeling and orienting each $C_i = (u, a_i, \dots, b_i, u)$ we have $b_1 \notin V(C_2)$, $b_2 \notin V(C_3)$, and $b_3 \notin V(C_4)$. Then
+  \[
+    (b_1, u, a_2) \cup (C_2 - u), \quad (b_2, u, a_3) \cup (C_3 - u), \quad (b_3, u, a_4) \cup (C_4 - u), \quad (b_4, u, a_1), \quad C_1 - u
+  \]
+  partition $E(C_1 \cup C_2 \cup C_3 \cup C_4)$ into $5$ simple paths.
+
+  \item \textbf{Case 3 ($\nu(G_{\mathrm{hit}}) \le 1$, $G_{\mathrm{hit}} \subseteq K_{1,3}$ centered at $1$, and Case~2 fails):} Since $\{2,3,4\}$ is independent in $G_{\mathrm{hit}}$, we have $b_2 \notin V(C_3)$ and $b_3 \notin V(C_4)$ (and similarly $b_3 \notin V(C_4)$ and $b_4 \notin V(C_2)$). Because Case~2 fails for the order $(3, 4, 2, 1)$ under both orientations of $C_2$, we must have $a_2, b_2 \in V(C_1)$. Since $u \notin N_{C_1}(a_2)$ and $|N_{C_1}(a_2)| = 2$, pick $x \in N_{C_1}(a_2) \setminus \{u, b_4\}$. Then
+  \[
+    (b_2, u, a_3) \cup (C_3 - u), \quad (b_3, u, a_4) \cup (C_4 - u), \quad (b_4, u, a_2, x), \quad C_2 - u, \quad C_1 - a_2 x
+  \]
+  partition $E(C_1 \cup C_2 \cup C_3 \cup C_4)$ into $5$ simple paths.
+
+  \item \textbf{Case 4 ($\nu(G_{\mathrm{hit}}) \le 1$, $G_{\mathrm{hit}} = K_3 \sqcup K_1$ with $4$ isolated):} Since $4$ is isolated in $G_{\mathrm{hit}}$, $b_4 \notin V(C_1)$ and $b_1 \notin V(C_4)$, so $C_1 \cup C_4$ decomposes into $2$ simple paths $(b_4, u, a_1) \cup (C_1 - u)$ and $(b_1, u, a_4) \cup (C_4 - u)$. Meanwhile $C_2 \cup C_3$ decomposes into $3$ simple paths $C_2 - u a_2$, $C_3 - u a_3$, and $a_2 u a_3$, giving $5$ paths total.
+\end{enumerate}
+Every $4$-vertex graph with matching number $\nu \le 1$ is a subgraph of $K_{1,3}$ or $K_3 \sqcup K_1$, so Cases 1--4 are exhaustive.
+\end{proof}
+
+\begin{lemma}[Tree-Pairing Lemma]\label{lem:tree-pairing}
+Let $T$ be a tree and let $X \subseteq V(T)$ be a set of $2t$ distinct marked vertices ($t \ge 1$). Then $X$ can be partitioned into $t$ pairs $\{a_1, b_1\}, \dots, \{a_t, b_t\}$ such that the unique $a_j$--$b_j$ paths $Q_1, \dots, Q_t$ in $T$ are pairwise edge-disjoint.
+\end{lemma}
+
+\begin{proof}
+Root $T$ arbitrarily and process vertices $u \in V(T)$ in post-order. Each child $c$ of $u$ passes at most one unmatched marked vertex upward along the edge $cu$. At $u$, collect all tokens passed up from children together with $u$ itself if $u \in X$; greedily pair them into paths meeting at $u$, and pass at most one remaining token upward to the parent of $u$. Because $|X| = 2t$ is even, no token remains at the root. Every edge of $T$ carries at most one token upward, so each edge of $T$ belongs to at most one path $Q_j$.
+\end{proof}
+
+\begin{lemma}[Unbalanced Bipartite Path Decomposition]\label{lem:bip}
+Let $H = (R, B)$ be a simple bipartite graph in which every $v \in R$ has degree $t \ge 1$.
+\begin{enumerate}
+  \item If $t$ is odd, then $H$ admits a path decomposition $\mathcal{Q}$ with $|\mathcal{Q}| \le \frac{1}{2}|R| + |B|$ (and $|\mathcal{Q}| \le \frac{1}{2}|R| + \frac{1}{2}|B|$ when $t = 1$), such that every $v \in R$ is an endpoint of at least one path in $\mathcal{Q}$.
+  \item If $t \ge 2$ is even, then $H$ admits a path decomposition $\mathcal{Q}$ with $|\mathcal{Q}| \le \frac{1}{2}|R| + \frac{t+1}{2}|B|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:lovasz}, $H$ decomposes into $p$ paths $\mathcal{P}$ and $c$ cycles $\mathcal{C}$ with $p + c \le \lfloor (|R|+|B|)/2 \rfloor$.
+
+\textbf{(1) Odd $t$:} For $t = 1$, pairing incident edges at each $b \in B$ into $2$-edge paths (plus at most one single edge per $b \in B$) yields $\le \frac{1}{2}|R| + \frac{1}{2}|B|$ paths. For general odd $t \ge 1$, every $v \in R$ has odd degree, so $p \ge \frac{1}{2}u(H) \ge \frac{1}{2}|R|$, forcing $c \le \frac{1}{2}|B|$. Splitting each cycle of $\mathcal{C}$ into $2$ paths yields $p + 2c \le \frac{1}{2}|R| + |B|$ paths, and odd degree forces every $v \in R$ to be a path endpoint.
+
+\textbf{(2) Even $t \ge 2$:} Every cycle $C \in \mathcal{C}$ lies in $(R, B)$, so $V(C) \cap B \neq \emptyset$. Assign each $C \in \mathcal{C}$ to one hub $b \in V(C) \cap B$. Fix $b \in B$ with assigned cycles $C_1, \dots, C_m$, and pick one neighbor $v_i \in N_{C_i}(b) \subseteq R$ per cycle; since $H$ is simple and the cycles are edge-disjoint, $v_1, \dots, v_m$ are pairwise distinct. Define a digraph $D_b$ on $\{1, \dots, m\}$ with arc $i \to j$ ($i \neq j$) iff $v_j \notin V(C_i)$. Let $Q_1, \dots, Q_k$ be a minimum vertex-disjoint directed path partition of $D_b$, with first vertices $t_a$ and last vertices $h_a$. By minimality of $k$, for every $a \in \{2, \dots, k\}$ there is no arc $h_a \to t_1$, meaning $v_{t_1} \in V(C_{h_a})$. Thus $v_{t_1}$ lies on at least $k$ edge-disjoint cycles ($C_{t_1}$ and $C_{h_2}, \dots, C_{h_k}$), so $2k \le d_H(v_{t_1}) = t$, giving $k \le t/2$. Each directed path $i_1 \to i_2 \to \dots \to i_r$ in $D_b$ decomposes $C_{i_1} \cup \dots \cup C_{i_r}$ into $r + 1$ simple paths:
+\[
+  b v_{i_1}, \qquad (C_{i_a} - b v_{i_a}) + b v_{i_{a+1}} \;\;(1 \le a < r), \qquad C_{i_r} - b v_{i_r}.
+\]
+Hence $C_1 \cup \dots \cup C_m$ decomposes into $m + k \le m + \frac{t}{2}$ paths. Summing over all $b \in B$ gives $|\mathcal{Q}| \le p + |\mathcal{C}| + \frac{t}{2}|B| \le \frac{1}{2}|R| + \frac{t+1}{2}|B|$.
+\end{proof}
+
+\begin{lemma}[3-Cycle Absorption on an Arbitrary Path]\label{lem:3cyc}
+Let $Q$ be a path of arbitrary length and let $C_1, \dots, C_r$ ($1 \le r \le 3$) be pairwise edge-disjoint cycles, edge-disjoint from $Q$, such that $V(Q) \cap V(C_i) = \{v_i\}$ for distinct vertices $v_1, \dots, v_r$ appearing in order along $Q$. Then $E(Q) \cup \bigcup_{i=1}^r E(C_i)$ decomposes into $r + 1$ paths.
+\end{lemma}
+
+\begin{proof}
+Split $Q$ at $v_1, \dots, v_r$ into subpaths $Q_0, Q_1, \dots, Q_r$ (with $Q_0$ or $Q_r$ possibly empty).
+\begin{itemize}
+  \item $r = 1$: Pick $x_1 \in N_{C_1}(v_1)$ ($x_1 \notin V(Q)$); take $Q_0 + (C_1 - v_1 x_1)$ and $x_1 v_1 + Q_1$.
+  \item $r = 2$: Pick $x_1 \in N_{C_1}(v_1)$ and $y_1 \in N_{C_2}(v_2)$ with $x_1 \neq y_1$ (possible since $|N_{C_2}(v_2)| = 2$); take $Q_0 + (C_1 - v_1 x_1)$, $x_1 v_1 + Q_1 + v_2 y_1$, and $(C_2 - v_2 y_1) + Q_2$.
+  \item $r = 3$: Pick $x_1 \in N_{C_1}(v_1)$ and $z_1 \in N_{C_3}(v_3)$ with $x_1 \neq z_1$. Set $P_1 := Q_0 + (C_1 - v_1 x_1)$, $P_4 := (C_3 - v_3 z_1) + Q_3$, and $P' := x_1 v_1 + Q_1 + Q_2 + v_3 z_1$. Since $x_1, z_1 \notin V(Q)$ and $x_1 \neq z_1$, $P'$ is a simple path edge-disjoint from $C_2$ with $V(P') \cap V(C_2) \subseteq \{v_2, x_1, z_1\}$, so $|V(P') \cap V(C_2)| \le 3 \le 4$. By Lemma~\ref{lem:cw22}(1), $E(P') \cup E(C_2)$ decomposes into $2$ paths $P_2, P_3$. \qedhere
+\end{itemize}
+\end{proof}
+
+% ============================================================================
+\section{Universal Degree-2 Closure}
+% ============================================================================
+
+\begin{theorem}[Universal $V_2$ Theorem]\label{thm:v2}
+Every connected Eulerian simple graph $G$ on $n \ge 4$ vertices with $k = |V_2(G)|$ satisfies
+\[
+  p(G) \le \frac{2}{3}n - \frac{2}{51}k + \frac{1}{6}.
+\]
+\end{theorem}
+
+\begin{proof}
+If $V_{\ge 4}(G) = \emptyset$, then $G \cong C_n$ ($k = n \ge 4$), so $p(G) = 2 < \frac{32}{51}n + \frac{1}{6} = \frac{2}{3}n - \frac{2}{51}k + \frac{1}{6}$. Assume $V_{\ge 4}(G) \neq \emptyset$, and partition $V_2(G)$ into five pairwise disjoint buckets:
+\begin{enumerate}
+  \item $B_1$: all $v \in V_2(G)$ adjacent to at least one other vertex in $V_2(G)$.
+  \item Let $V_2^{\mathrm{iso}} := V_2(G) \setminus B_1$. Every $v \in V_2^{\mathrm{iso}}$ has two distinct neighbors $\{x_v, y_v\} \subseteq V_{\ge 4}(G)$. For each unordered pair $e = \{x, y\}$, let $S(e) := \{v \in V_2^{\mathrm{iso}} : N_G(v) = e\}$. Set $B_{2A}$ to be the union of $\lfloor |S(e)|/2 \rfloor$ disjoint twin pairs $(v_1, v_2)$ from each $S(e)$ ($|B_{2A}| = 2 t_{\mathrm{twin}}$).
+  \item Let $V_{\mathrm{sing}} := V_2^{\mathrm{iso}} \setminus B_{2A}$ (at most one vertex per pair $e$). Set $B_{2B} := \{v \in V_{\mathrm{sing}} : x_v y_v \notin E(G)\}$.
+  \item Let $V_{\mathrm{tri}} := V_{\mathrm{sing}} \setminus B_{2B}$; its base edges $\{x_v y_v : v \in V_{\mathrm{tri}}\}$ are distinct and form a simple graph $F$ on $V_{\ge 4}(G)$. Greedily extract $t_1$ edge-disjoint $2$-edge paths $y_1 - x - y_2$ from $F$ until no two remaining edges of $F$ share a vertex; let $B_{2C1}$ be the $|B_{2C1}| = 2 t_1$ corresponding vertices of $V_{\mathrm{tri}}$.
+  \item Set $B_{2C2} := V_{\mathrm{tri}} \setminus B_{2C1}$ ($m := |B_{2C2}|$); its base edges $M = \{x_1 y_1, \dots, x_m y_m\}$ form a matching in $G$.
+\end{enumerate}
+
+We establish a standalone upper bound for each bucket directly on $G$:
+
+\textbf{Bucket 1 ($B_1$):} Because $V_{\ge 4}(G) \neq \emptyset$ and $G$ is connected, every component of $G[B_1]$ is a path $v_1 - \dots - v_\ell$ ($\ell \ge 2$) whose endpoints have neighbors $u, w \in V_{\ge 4}(G)$. Simultaneously replace each component with $u \neq w$ by $u - v_1 - w$ (dropping $\ell - 1$ vertices), and each component with $u = w, \ell \ge 3$ by $u - v_1 - v_2 - u$ (dropping $\ell - 2$ vertices). The resulting graph $G_1$ on $n_1 = n - s_{\mathrm{drop}}$ vertices is simple, connected, Eulerian, and satisfies $p(G) \le p(G_1)$. Every remaining component of $B_1$ in $G_1$ is a pendant triangle $u - v_1 - v_2 - u$; let $r$ be their count. If $G_1$ is a windmill of $r \ge 2$ triangles sharing one vertex $u$, then $n_1 = 2r + 1 \le n$ and absorbing triangles sequentially gives $p(G) \le r + 1 = \frac{n_1+1}{2} \le \frac{n+1}{2} \le \frac{2}{3}n - \frac{2}{51}k + \frac{1}{6}$ (as $\frac{13}{102}n \ge \frac{52}{102} > \frac{1}{3}$ for $n \ge 4$). Otherwise, deleting all $r$ pendant triangles leaves $G_1'$ on $n_1 - 2r$ vertices in which every attachment vertex $u$ still has degree $\ge 2$. Reinserting each pendant triangle into a path touching $u$ adds at most $+1$ path (if $Q = Q_1 - u - Q_2$, replace $Q$ by $Q_1 - u - v_1 - v_2$ and $Q_2 - u - v_2$; if $u$ is an endpoint, take $Q - u - v_1 - v_2$ and $u - v_2$). By Theorem~\ref{thm:dk}, $p(G) \le \frac{2}{3}(n - s_{\mathrm{drop}} - 2r) + r = \frac{2}{3}n - \frac{2}{3}s_{\mathrm{drop}} - \frac{1}{3}r$. Every component of length $\ell \ge 2$ contributes at least $\frac{1}{6}\ell$ to $\frac{2}{3}s_{\mathrm{drop}} + \frac{1}{3}r$, giving $p(G) \le \frac{2}{3}n - \frac{1}{6}|B_1|$.
+
+\textbf{Bucket 2A ($B_{2A}$):} Each twin pair $(v_1, v_2)$ with neighbors $\{x, y\}$ forms a $4$-cycle $C = x - v_1 - y - v_2 - x$. Any such $4$-cycle (with $v_1, v_2$ new) absorbs into a path $Q$ touching $x$ at cost $+1$ path: if $Q = Q_1 - x - Q_2$ and $y \notin V(Q_1)$, take $Q_1 - x - v_1 - y - v_2$ and $Q_2 - x - v_2$; if $x$ is an endpoint of $Q$, take $Q - x - v_1$ and $v_1 - y - v_2 - x$. Delete all $t = t_{\mathrm{twin}}$ such $4$-cycles to form $G'$ on $n - 2t$ vertices. If $E(G') \neq \emptyset$, reinserting the $4$-cycles in BFS order from $E(G')$ gives $p(G) \le \frac{2}{3}(n - 2t) + t = \frac{2}{3}n - \frac{1}{6}|B_{2A}|$. If $E(G') = \emptyset$, then $n \ge 2t + 2$ and $p(G) \le t + 1 \le \frac{n}{2} \le \frac{2}{3}n - \frac{1}{6}|B_{2A}|$.
+
+\textbf{Bucket 2B ($B_{2B}$):} Simultaneously suppress all $s = |B_{2B}|$ vertices (replace $x_v - v - y_v$ by edge $x_v y_v$). Since $x_v y_v \notin E(G)$ and the pairs $\{x_v, y_v\}$ are distinct, the resulting graph $G'$ on $n - s$ vertices is simple and $p(G) \le p(G') \le \frac{2}{3}(n - s) = \frac{2}{3}n - \frac{2}{3}|B_{2B}|$.
+
+\textbf{Bucket 2C1 ($B_{2C1}$):} Each extracted pair $(v_1, v_2)$ with $N_G(v_1) = \{x, y_1\}$ and $N_G(v_2) = \{x, y_2\}$ ($y_1 \neq y_2$) forms a single simple path $y_1 - v_1 - x - v_2 - y_2$. Deleting all $t_1$ pairwise edge-disjoint paths and their $2t_1$ vertices yields $G'$ on $n - 2t_1$ vertices, so $p(G) \le \frac{2}{3}(n - 2t_1) + t_1 = \frac{2}{3}n - \frac{1}{6}|B_{2C1}|$.
+
+\textbf{Bucket 2C2 ($B_{2C2}$):} Let $B_{2C2} = \{v_1, \dots, v_m\}$ with base matching $M = \{x_1 y_1, \dots, x_m y_m\}$ and $t_2 = \lfloor m/2 \rfloor$. If $m \le 1$, the bound $p(G) \le \frac{2}{3}n - \frac{1}{6}m + \frac{1}{6}$ holds by Theorem~\ref{thm:dk}. Assume $t_2 \ge 1$. Because $G$ is connected and every $v_i \in B_{2C2}$ has $x_i y_i \in E(G - B_{2C2})$, the graph $H_M := G - B_{2C2}$ is connected. Let $T$ be a spanning tree of $H_M$, and apply Lemma~\ref{lem:tree-pairing} to $X = \{x_1, \dots, x_{2t_2}\}$ to obtain $t_2$ pairwise edge-disjoint paths $Q_1, \dots, Q_{t_2}$ in $T$ pairing $X$ into $\{x_{a_j}, x_{b_j}\}$. For each $j$, let $Q_j' \subseteq Q_j$ be the minimal subpath having one endpoint $u_j \in \{x_{a_j}, y_{a_j}\}$ and the other $w_j \in \{x_{b_j}, y_{b_j}\}$, and let $\bar{u}_j, \bar{w}_j$ be their mates in $M$. Since $M$ is a matching and $Q_j'$ is minimal, $\bar{u}_j, \bar{w}_j \notin V(Q_j')$ and $\bar{u}_j \neq \bar{w}_j$. Thus
+\[
+  P_j := \bar{u}_j - v_{a_j} - u_j - Q_j' - w_j - v_{b_j} - \bar{w}_j \qquad (1 \le j \le t_2)
+\]
+are $t_2$ pairwise edge-disjoint simple paths in $G$. Deleting $\bigcup_{j=1}^{t_2} E(P_j)$ and the $2t_2$ isolated vertices $\{v_{a_j}, v_{b_j}\}$ yields $G'$ on $n - 2t_2$ vertices, so by Theorem~\ref{thm:dk},
+\[
+  p(G) \le p(G') + t_2 \le \frac{2}{3}(n - 2t_2) + t_2 = \frac{2}{3}n - \frac{1}{3}\left\lfloor \frac{m}{2} \right\rfloor \le \frac{2}{3}n - \frac{1}{6}|B_{2C2}| + \frac{1}{6}.
+\]
+
+\textbf{Combining the five buckets:} With weights $(c_1, c_{2A}, c_{2B}, c_{2C1}, c_{2C2}) = (\frac{1}{6}, \frac{1}{6}, \frac{2}{3}, \frac{1}{6}, \frac{1}{6})$, we have $\sum_i c_i^{-1} = 6 + 6 + \frac{3}{2} + 6 + 6 = \frac{51}{2}$, so $\max_i (c_i |B_i|) \ge \frac{2}{51}\sum_i |B_i| = \frac{2}{51}k$. Executing the winning bucket yields $p(G) \le \frac{2}{3}n - \frac{2}{51}k + \frac{1}{6}$.
+\end{proof}
+
+% ============================================================================
+\section{Regime I: Universal Bounded-Degree-Mass Closure}
+% ============================================================================
+
+\begin{theorem}[Universal Bounded-Degree-Mass Closure]\label{thm:27U}
+For every even integer $D \ge 4$ and every $\beta > 0$, define
+\[
+  M(D) := 12 D^3 (D+1)^2, \qquad \varepsilon(D, \beta) := \frac{\beta}{24 D (D+1)^2 M(D)^{2D-1}}, \qquad n_0(D, \beta) := \max\!\left(4,\; \left\lceil \frac{17}{\beta} \right\rceil\right).
+\]
+Then every connected Eulerian simple graph $G$ on $n \ge n_0(D, \beta)$ vertices satisfying $|V_{\le D}(G)| \ge \beta n$ has
+\[
+  p(G) \le \left(\frac{2}{3} - \varepsilon(D, \beta)\right) n.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $V_{\le D}(G) = V_2(G) \sqcup W$, where $W := \{v \in V(G) : 4 \le d_G(v) \le D\}$.
+
+\textbf{Subcase Ia ($|V_2(G)| \ge \frac{\beta}{2}n$):} By Theorem~\ref{thm:v2} and $n \ge \lceil 17/\beta \rceil$ (so $\frac{1}{6} \le \frac{\beta}{102}n$),
+\[
+  p(G) \le \frac{2}{3}n - \frac{\beta}{51}n + \frac{1}{6} \le \left(\frac{2}{3} - \frac{\beta}{102}\right)n \le \left(\frac{2}{3} - \varepsilon(D, \beta)\right)n.
+\]
+
+\textbf{Subcase Ib ($|W| \ge \frac{\beta}{2}n$):} Set $L := 2D$, $M := M(D) \ge D$, and define $K_0 := 1$, $K_{j+1} := M K_j = M^{j+1}$ ($0 \le j \le L$), $B_j := \{u \in V(G) : d_W(u) > K_j\}$, and $A_j := B_j \setminus B_{j+1}$ ($0 \le j \le L - 1$).
+
+\emph{Step 1 (Dyadic buffer layer and 2-separated independent set $R$).}
+The shells $A_0, \dots, A_{L-1}$ are pairwise disjoint, and each $w \in W$ has $d_G(w) \le D$, so $N_G(w)$ hits at most $D$ shells. Averaging over $j \in \{0, \dots, 2D-1\}$ yields $j^*$ such that $W^* := \{w \in W : N_G(w) \cap A_{j^*} = \emptyset\}$ satisfies $|W^*| \ge (1 - \frac{D}{2D})|W| = \frac{1}{2}|W|$. Set $B := B_{j^*+1}$.
+\begin{itemize}
+  \item Counting edges between $W$ and $B$: $M K_{j^*} |B| < \sum_{u \in B} d_W(u) \le D |W|$, so $|B| < \frac{D}{M K_{j^*}}|W|$.
+  \item Since $M \ge D$ and $K_{j^*} \ge 1$, every $w \in W$ has $d_W(w) \le D \le M K_{j^*}$, hence $W \cap B = \emptyset$.
+  \item Every light neighbor $x \in N_G(w) \setminus B$ of $w \in W^*$ lies in $V(G) \setminus B_{j^*}$, so $d_W(x) \le K_{j^*}$.
+\end{itemize}
+Partition $W^*$ by triples $(d, s, t)$ where $d = d_G(w) \in \{4, 6, \dots, D\}$, $t = |N_G(w) \cap B|$, and $s = d - t$. There are $\sum_{k=2}^{D/2}(2k+1) < \frac{D(D+1)}{2}$ valid triples, so some $(d, s, t)$ satisfies $|W^*_{d,s,t}| \ge \frac{|W|}{D(D+1)}$. In the $2$-step light conflict graph $H_{\mathrm{conf}}$ on $W^*_{d,s,t}$ ($uv \in E(H_{\mathrm{conf}})$ iff $uv \in E(G)$ or $N_G(u) \cap N_G(v) \cap (V(G) \setminus B) \neq \emptyset$), every vertex has conflict degree at most $s + s(K_{j^*} - 1) = s K_{j^*} \le D K_{j^*}$. A greedy independent set $R \subseteq W^*_{d,s,t}$ in $H_{\mathrm{conf}}$ has pairwise disjoint light neighborhoods $N_{\mathrm{light}}(v) \subseteq V(G) \setminus (R \cup B)$ ($|N_{\mathrm{light}}(v)| = s$) and size
+\[
+  |R| \ge \frac{|W^*_{d,s,t}|}{D K_{j^*} + 1} \ge \frac{|W|}{D(D+1)^2 K_{j^*}}, \qquad \frac{|B|}{|R|} < \frac{D^2(D+1)^2}{M(D)} = \frac{1}{12 D}.
+\]
+Note that $K_{j^*}$ and $|W|$ cancel identically; $M(D)$ depends solely on $D$. Moreover, since $j^* \le 2D - 1$, $K_{j^*} \le M(D)^{2D-1}$, giving $|R| \ge \frac{\beta}{2 D(D+1)^2 M(D)^{2D-1}} n$.
+
+\emph{Step 2 (Deletion of $R$ and light-edge extension).}
+Delete $R$ to obtain $G' := G - R$. Every $x \in \bigsqcup_{v \in R} N_{\mathrm{light}}(v)$ has odd degree $d_G(x) - 1 \ge 1$ in $G'$, so $u(G') \ge s|R|$. By Theorem~\ref{thm:dk}, $G'$ has a path decomposition $\mathcal{P}'$ with
+\[
+  |\mathcal{P}'| \le \frac{2}{3}n - \left(\frac{2}{3} + \frac{s}{6}\right)|R|.
+\]
+Let $E_1 := E_G(R, V(G) \setminus B)$ and $E_2 := E_G(R, B)$. For each $v \in R$ and $x \in N_{\mathrm{light}}(v)$, attach $vx$ to one path $P_x \in \mathcal{P}'$ ending at $x$. Each $P \in \mathcal{P}'$ remains a simple path unless both its endpoints lie in $N_{\mathrm{light}}(v)$ for the same $v \in R$ and both select $P$, closing a cycle through $v$ (or equivalently leaving one pendant light edge $v x_v$ if we keep $P$ open). Each $v \in R$ thus produces $q_v \le \lfloor s/2 \rfloor$ edge-disjoint cycles sharing $v$, pairwise edge-disjoint across $v \in R$.
+
+\emph{Step 3 (Exhaustive $(d, s, t)$ reinsertion analysis).}
+Table~\ref{tab:dst} summarizes all regimes; we prove each non-trivial case in full below.
+
+\begin{table}[!htbp]
+\centering
+\caption{Complete reinsertion accounting for all $(d, s, t)$ splits ($4 \le d \le D$ even, $s + t = d$). Every case yields $p(G) \le \frac{2}{3}n - \frac{1}{6}|R| + D|B|$.}
+\label{tab:dst}
+\small
+\begin{tabularx}{\linewidth}{@{}l l X l@{}}
+\toprule
+\textbf{Regime} & \textbf{DK Saving} & \textbf{Reinsertion Strategy \& Cost} & \textbf{Net Saving} \\
+\midrule
+$s=0,\; t=d \ge 4$ & $\frac{2}{3}|R|$ & Lemma~\ref{lem:bip}(2) on $E_2$: $\le \frac{1}{2}|R| + \frac{t+1}{2}|B|$ & $\ge \frac{1}{6}|R| - D|B|$ \\
+$s=1,\; t=d-1 \ge 3$ & $\frac{5}{6}|R|$ & $q_v=0$; Lemma~\ref{lem:bip}(1) on $E_2$: $\le \frac{1}{2}|R| + |B|$ & $\ge \frac{1}{3}|R| - |B|$ \\
+$s=2,\; t=d-2 \ge 2$ & $1\cdot|R|$ & Lemma~\ref{lem:bip}(2) + Lemma~\ref{lem:cw22} ($B$-hit) + Lemma~\ref{lem:3cyc} ($B$-disj): $\le \frac{5}{6}|R| + (\frac{t+1}{2}+1)|B|$ & $\ge \frac{1}{6}|R| - D|B|$ \\
+$s=3,\; t=d-3 \ge 1$ & $\frac{7}{6}|R|$ & Keep $\le 1$ edge $v x_v$; attach to endpoint of Lemma~\ref{lem:bip}(1) path in $E_2$: $\le \frac{1}{2}|R| + |B|$ & $\ge \frac{2}{3}|R| - |B|$ \\
+$s=4,\; t=0$ & $\frac{4}{3}|R|$ & $E_2=\emptyset$; $q_v \le 2$ cycles at $v$ cost $\le +1$ (Lemma~\ref{lem:cw22}): $\le |R|$ & $\ge \frac{1}{3}|R|$ \\
+$s=4,\; t=d-4 \ge 2$ & $\frac{4}{3}|R|$ & Star forest $S$ ($\le \frac{1}{2}|R|+\frac{1}{2}|B|$) + Lemma~\ref{lem:bip}(1) on $E_2 - S$ ($\le \frac{1}{2}|R|+|B|$); absorb $\le 2$ edges & $\ge \frac{1}{3}|R| - \frac{3}{2}|B|$ \\
+$s=5,\; t=1$ ($d=6$) & $\frac{3}{2}|R|$ & Explicit $2$-path decomposition of $T_v \cup C_{v,2}$: $\le |R|$ & $\ge \frac{1}{2}|R|$ \\
+$s=5,\; t=d-5 \ge 3$ & $\frac{3}{2}|R|$ & Star forest $S$ absorbs $1$ edge; Lemma~\ref{lem:bip}(2) on $E_2 - S$ + Lemma~\ref{lem:cw22}/\ref{lem:3cyc} on $\le 1$ cycle & $\ge \frac{1}{6}|R| - D|B|$ \\
+$s \ge 6,\; t \ge 0$ & $(\frac{2}{3}+\frac{s}{6})|R|$ & Lemma~\ref{lem:cw22} ($5$-batch) on $q_v \le \lfloor s/2 \rfloor$ cycles + Lemma~\ref{lem:bip} on $E_2$ & $\ge \frac{1}{6}|R| - D|B|$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Cases $s = 2,\; t \ge 2$ and $s = 5,\; t \ge 3$:} For $s = 5$, first peel a star forest $S = \{v b_v : v \in R\} \subseteq E_2$ (cost $\le \frac{1}{2}|R| + \frac{1}{2}|B|$ by pairing at each $b \in B$) and extend each endpoint $v$ by one leftover light edge $v y_{v,1}$ ($y_{v,1} \notin R \cup B$). Now in both cases, we have an even-degree bipartite graph $H_2$ ($E_2$ for $s=2$, $E_2 - S$ for $s=5$) of degree $t' \ge 2$ on $R$, decomposed by Lemma~\ref{lem:bip}(2) into $\mathcal{Q}$ with $|\mathcal{Q}| \le \frac{1}{2}|R| + \frac{t'+1}{2}|B|$, and a set $R_* \subseteq R$ of vertices each retaining one cycle $C_v$. Split $R_* = R_*^{\mathrm{hit}} \sqcup R_*^{\mathrm{disj}}$ according to whether $V(C_v) \cap B \neq \emptyset$.
+  \begin{itemize}
+    \item For $R_*^{\mathrm{hit}}$: assign each $C_v$ to one hub $b \in V(C_v) \cap B$. At each $b \in B$ receiving $m_b$ cycles, Lemma~\ref{lem:cw22} adds at most $\lceil m_b / 5 \rceil \le \frac{1}{5}m_b + 1$ extra paths. Summing over $b \in B$ adds at most $\frac{1}{5}|R_*^{\mathrm{hit}}| + |B| \le \frac{1}{3}|R_*^{\mathrm{hit}}| + |B|$ paths.
+    \item For $R_*^{\mathrm{disj}}$: every $v \in R_*^{\mathrm{disj}}$ satisfies $V(C_v) \cap (R \cup B) = \{v\}$ and lies on at least one path of $\mathcal{Q}$. Assign each $v \in R_*^{\mathrm{disj}}$ to one path $Q \in \mathcal{Q}$ containing it. If $Q$ receives $m_Q \ge 1$ assigned vertices, split $Q$ at intermediate vertices in $B$ into $r_Q = \lceil m_Q / 3 \rceil$ edge-disjoint subpaths, each containing $1, 2$, or $3$ assigned vertices. By Lemma~\ref{lem:3cyc}, every subpath absorbs its cycles at $0$ extra paths beyond the subpath itself. Splitting $Q$ adds $r_Q - 1 = \lceil m_Q / 3 \rceil - 1 \le \frac{m_Q}{3}$ extra paths (valid for all integers $m_Q \ge 1$ with zero additive error). Summing over $Q \in \mathcal{Q}$ adds at most $\frac{1}{3}|R_*^{\mathrm{disj}}|$ paths.
+  \end{itemize}
+  Combining gives extra cycle cost $\le \frac{1}{3}|R| + |B|$, yielding total cost $\le \frac{5}{6}|R| + (\frac{t+1}{2}+1)|B|$ for $s=2$ and $\le \frac{4}{3}|R| + (\frac{t}{2} + \frac{3}{2})|B|$ for $s=5, t \ge 3$.
+
+  \item \textbf{Critical case $(d, s, t) = (6, 5, 1)$:} Each $v \in R$ has one heavy edge $v b_v \in E_2$ ($b_v \in B$) and $q_v \le 2$ cycles from $E_1$. If $q_v = 0$, keep $v b_v$ (cost $+1$). If $q_v = 1$, leave one light edge $v x_v$ open and keep $x_v - v - b_v$ (cost $+1$). If $q_v = 2$ (cycles $C_{v,1}, C_{v,2}$), leave one light edge $v x_v$ from $C_{v,1}$ open and form the $3$-vertex simple path $T_v := x_v - v - b_v$ (edge-disjoint from $C_{v,2}$). We decompose $E(T_v) \cup E(C_{v,2})$ into $2$ simple paths (net cost $+1$ beyond the replaced path of $C_{v,2}$):
+  \begin{itemize}
+    \item If $x_v \notin V(C_{v,2})$, pick $y_1 \in N_{C_{v,2}}(v)$ ($y_1 \neq x_v, b_v$); take $x_v v + (C_{v,2} - v y_1)$ and $y_1 - v - b_v$.
+    \item If $b_v \notin V(C_{v,2})$, pick $y_1 \in N_{C_{v,2}}(v)$ ($y_1 \neq x_v, b_v$); take $b_v v + (C_{v,2} - v y_1)$ and $y_1 - v - x_v$.
+    \item If $x_v, b_v \in V(C_{v,2})$, orient $C_{v,2}$ from $v$ so $x_v$ precedes $b_v$: $v \to y_1 \to \cdots \to x_v \to \cdots \to b_v \to \cdots \to y_2 \to v$. Since $v x_v, v b_v \notin E(C_{v,2})$ and $x_v \neq b_v$, we have $y_1 \neq x_v$ and $y_2 \neq b_v$, so $C_{v,2}$ splits into subpaths $A$ ($v \to x_v$), $B'$ ($x_v \to b_v$), $D'$ ($b_v \to y_2$), and the edge $y_2 v$. Then $P_1 := y_2 v + A + B'$ and $P_2 := x_v v + v b_v + D'$ are two simple paths partitioning $E(C_{v,2}) \cup E(T_v)$.
+  \end{itemize}
+  Total cost is at most $|R|$, giving net saving $\ge \frac{1}{2}|R|$ with zero $|B|$ penalty.
+
+  \item \textbf{All $s \ge 6,\; t \ge 0$:} Applying Lemma~\ref{lem:cw22} ($5$-batch) to the $q_v \le \lfloor s/2 \rfloor$ cycles at each $v \in R$ and Lemma~\ref{lem:bip} to $E_2$ (cost $0$ if $t=0$, else $\le \frac{1}{2}|R| + t|B|$) yields net saving per vertex of $R$ (before $-t|B|$) at least
+  \[
+    \Delta_5(s) := \left(\frac{2}{3} + \frac{s}{6}\right) - \left(\frac{1}{2} + \left\lceil \frac{\lfloor s/2 \rfloor}{5} \right\rceil\right) = \frac{s+1}{6} - \left\lceil \frac{\lfloor s/2 \rfloor}{5} \right\rceil.
+  \]
+  For $6 \le s \le 11$, $\lceil \lfloor s/2 \rfloor / 5 \rceil = 1$, so $\Delta_5(s) = \frac{s-5}{6} \ge \frac{1}{6}$. For $s \ge 12$, $\lceil \lfloor s/2 \rfloor / 5 \rceil \le \frac{s+8}{10}$, so $\Delta_5(s) \ge \frac{s+1}{6} - \frac{s+8}{10} = \frac{2s-19}{30} \ge \frac{5}{30} = \frac{1}{6}$.
+\end{itemize}
+
+\emph{Step 4 (Final assembly).}
+In every split, $p(G) \le \frac{2}{3}n - \frac{1}{6}|R| + D|B|$. Since $D|B| < D \cdot \frac{1}{12 D}|R| = \frac{1}{12}|R|$, we obtain
+\[
+  p(G) \le \frac{2}{3}n - \frac{1}{12}|R| \le \left(\frac{2}{3} - \frac{\beta}{24 D (D+1)^2 M(D)^{2D-1}}\right)n = \left(\frac{2}{3} - \varepsilon(D, \beta)\right)n. \qedhere
+\]
+\end{proof}
+
+% ============================================================================
+\section{Regime II: High-Degree Bulk Closure}
+% ============================================================================
+
+We now close the complementary regime $|V_{\ge D}(G)| \ge (1-\beta)n$ with a completely self-contained proof that uses only Lov\'asz's Theorem~\ref{thm:lovasz} and our Universal 4-Cycle Star Lemma~\ref{lem:4star}.
+
+\begin{lemma}[Simultaneous Leftmost-Hit + $z$-Split Absorption]\label{lem:zsplit}
+Let $\mathcal{P}$ be a collection of edge-disjoint paths in a simple graph $G$ such that every vertex $v \in V_{\ge D}(G)$ lies on at least $d_0$ distinct paths of $\mathcal{P}$. Let $\mathcal{M}$ be a collection of pairwise \textbf{vertex-disjoint} cycles in $G \setminus E(\mathcal{P})$, each of length at most $L_0$, and assume $M_0 := d_0 - \frac{L_0^2}{2} \ge 1$. Let $b(\mathcal{M}) := |\{C \in \mathcal{M} : V(C) \subseteq V_{< D}(G)\}|$. Then there exists a subset $\mathcal{M}' \subseteq \mathcal{M}$ with
+\[
+  |\mathcal{M} \setminus \mathcal{M}'| \le b(\mathcal{M}) + \frac{|\mathcal{M}|}{M_0}
+\]
+such that $E(\mathcal{P}) \sqcup E(\mathcal{M}')$ decomposes into \textbf{exactly $|\mathcal{P}| + |\mathcal{M}'|$} edge-disjoint paths.
+\end{lemma}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  vtx/.style={circle, draw=primary, fill=white, thick, inner sep=1.8pt, font=\scriptsize},
+  hvtx/.style={circle, draw=accent, fill=accent!12, thick, inner sep=1.8pt, font=\scriptsize},
+  pEdge/.style={thick, primary},
+  cEdge/.style={thick, accent, dashed},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}
+]
+  % Left: before z-split
+  \node[font=\small\bfseries, primary] at (2.8, 2.2) {Before $z$-Split (Type B: $a_j, b_j \in V(S_j)$)};
+  \node[vtx] (v) at (0,0) {$v_j$};
+  \node[vtx] (a) at (1.5,0) {$a_j$};
+  \node[hvtx] (z) at (3.0,0) {$z_j$};
+  \node[vtx] (b) at (4.3,0) {$b_j$};
+  \node[vtx] (vnext) at (5.6,0) {$v_{j+1}$};
+
+  \draw[pEdge] (-0.9,0) -- (v) node[midway, below, font=\scriptsize] {$S_{j-1}$};
+  \draw[pEdge] (v) -- (a);
+  \draw[pEdge] (a) -- (z);
+  \draw[pEdge, very thick] (z) -- (b) node[midway, below, font=\scriptsize] {\color{accent}cut};
+  \draw[pEdge] (b) -- (vnext);
+
+  \draw[cEdge] (v) to[bend left=42] (a);
+  \draw[cEdge] (a) to[bend left=42] node[above, font=\scriptsize] {$P_{C_j}$} (b);
+  \draw[cEdge] (v) to[bend right=38] (b);
+
+  % Right: after z-split
+  \begin{scope}[xshift=7.8cm]
+    \node[font=\small\bfseries, primary] at (2.8, 2.2) {After $z$-Split ($L_j$ and $\tilde{S}_j$ are simple)};
+    \node[vtx] (v2) at (0,0) {$v_j$};
+    \node[vtx] (a2) at (1.5,0) {$a_j$};
+    \node[hvtx] (z2) at (3.0,0) {$z_j$};
+    \node[vtx] (b2) at (4.3,0) {$b_j$};
+    \node[vtx] (vnext2) at (5.6,0) {$v_{j+1}$};
+
+    % Path L_j (red/accent): S_{j-1} -> v_j -> a_j -> P_{C_j} -> b_j -> z_j
+    \draw[thick, accent] (-0.9,0) -- (v2);
+    \draw[thick, accent] (v2) to[bend left=42] (a2);
+    \draw[thick, accent] (a2) to[bend left=42] node[above, font=\scriptsize] {$L_j$ ends at $z_j$} (b2);
+    \draw[thick, accent] (b2) -- (z2);
+
+    % Path \tilde{S}_j (blue/primary): z_j -> a_j -> v_j -> b_j -> v_{j+1}
+    \draw[thick, primary] (z2) -- (a2);
+    \draw[thick, primary] (a2) -- (v2);
+    \draw[thick, primary] (v2) to[bend right=38] node[below, font=\scriptsize] {$\tilde{S}_j$ starts at $z_j$} (b2);
+    \draw[thick, primary] (b2) -- (vnext2);
+  \end{scope}
+\end{tikzpicture}
+\caption{The Type~B $z$-Split in Lemma~\ref{lem:zsplit}. Because $z_j \notin V(C_j)$ is the immediate predecessor of $b_j$ on $P$, cutting the edge $z_j b_j$ splits $S_j \cup C_j$ into $L_j$ (attaching at $v_j$, ending at $z_j$) and $\tilde{S}_j$ (starting at $z_j$, continuing to $v_{j+1}$).}
+\label{fig:zsplit}
+\end{figure}
+
+\begin{proof}
+\emph{Step A (Good paths per cycle).}
+Discard the $b(\mathcal{M})$ cycles contained in $V_{< D}(G)$, leaving $\mathcal{M}_0 \subseteq \mathcal{M}$. Each $C \in \mathcal{M}_0$ contains a vertex $u(C) \in V_{\ge D}(G)$, which lies on at least $d_0$ distinct paths of $\mathcal{P}$. Orient every $P \in \mathcal{P}$ from left to right ($L(P)$ to $R(P)$). For $C \in \mathcal{M}_0$ and any $P \in \mathcal{P}$ intersecting $C$, let $v(C, P)$ be the leftmost vertex of $V(C) \cap V(P)$ along $P$, and let $a(C, P), b(C, P)$ be the two neighbors of $v(C, P)$ on $C$.
+\begin{itemize}
+  \item If $\{a(C, P), b(C, P)\} \not\subseteq V(P)$, call $P$ \emph{good} for $C$ and set $z(C, P) := \varnothing$.
+  \item If both $a(C, P), b(C, P) \in V(P)$, label them so $v(C, P) < a(C, P) < b(C, P)$ along $P$, and let $z(C, P)$ be the immediate predecessor of $b(C, P)$ on $P$. Call $P$ \emph{good} for $C$ iff $z(C, P) \notin V(C)$.
+\end{itemize}
+A path $P$ hitting $C$ is \emph{bad} for $C$ only when $z(C, P) \in V(C)$, which means the edge $z(C, P)b(C, P) \in E(P)$ belongs to $E(G[V(C)]) \setminus E(C)$ (as $P$ and $C$ are edge-disjoint). Because the paths in $\mathcal{P}$ are edge-disjoint, at most $\binom{|C|}{2} - |C| < L_0^2 / 2$ paths in $\mathcal{P}$ can be bad for $C$. Thus the set $\mathcal{G}(C) \subseteq \mathcal{P}$ of good paths for $C$ has size $|\mathcal{G}(C)| \ge d_0 - L_0^2 / 2 = M_0$.
+
+\emph{Step B (Zero-cascade probabilistic collision removal).}
+Independently choose $P(C) \in \mathcal{G}(C)$ uniformly at random for each $C \in \mathcal{M}_0$, and define
+\[
+  \mathcal{M}' := \Bigl\{C \in \mathcal{M}_0 :
+  \begin{aligned}[t]
+    &\text{if } z(C, P(C)) \neq \varnothing, \text{ then no } C' \in \mathcal{M}_0 \setminus \{C\} \\
+    &\text{with } z(C, P(C)) \in V(C') \text{ has } P(C') = P(C)
+  \end{aligned}
+  \Bigr\}.
+\]
+Conditioned on $P(C) = P \in \mathcal{G}(C)$, if $z(C, P) \neq \varnothing$, then because $\mathcal{M}_0$ is vertex-disjoint there is at most one $C' \in \mathcal{M}_0 \setminus \{C\}$ containing $z(C, P)$, and $\Pr[P(C') = P] \le 1/M_0$. By linearity of expectation, $\mathbb{E}[|\mathcal{M}_0 \setminus \mathcal{M}'|] \le |\mathcal{M}_0|/M_0 \le |\mathcal{M}|/M_0$, so there exists a deterministic assignment $P : \mathcal{M}_0 \to \mathcal{P}$ with $|\mathcal{M} \setminus \mathcal{M}'| \le b(\mathcal{M}) + |\mathcal{M}|/M_0$.
+
+\emph{Step C (Exact simultaneous decomposition on each path $P \in \mathcal{P}$).}
+Fix $P \in \mathcal{P}$ and let $C_1, \dots, C_m \in \mathcal{M}'$ be the cycles assigned to $P$. Their leftmost hits $v_j := v(C_j, P)$ are distinct; relabel so $L(P) \le v_1 < v_2 < \dots < v_m \le R(P)$. Set $v_0 := L(P)$, $v_{m+1} := R(P)$, and $S_j := P[v_j, v_{j+1}]$ ($0 \le j \le m$). For each $j \in \{1, \dots, m\}$:
+\begin{itemize}
+  \item \textbf{Type A (Standard Split):} Some neighbor $x_j \in \{a_j, b_j\}$ of $v_j$ on $C_j$ satisfies $x_j \notin V(S_j)$. Set
+  \[
+    L_j := C_j - v_j x_j \;\;(\text{from } v_j \text{ to } x_j), \qquad R_j := (x_j, v_j), \qquad \tilde{S}_j := S_j.
+  \]
+  \item \textbf{Type B ($z$-Split, Figure~\ref{fig:zsplit}):} Both $a_j, b_j \in V(S_j)$, so $v_j < a_j < z_j < b_j \le v_{j+1}$ (as $P \in \mathcal{G}(C_j)$ gives $z_j \notin V(C_j)$, hence $z_j \neq a_j$; and $b_j < v_{j+1}$ for $j < m$ by vertex-disjointness of $C_j, C_{j+1}$). Letting $P_{C_j} := C_j - v_j$ (from $a_j$ to $b_j$), set
+  \[
+    L_j := (v_j, a_j) \cdot P_{C_j} \cdot (b_j, z_j), \qquad R_j := \varnothing, \qquad \tilde{S}_j := \rev(P[v_j, z_j]) \cdot (v_j, b_j) \cdot P[b_j, v_{j+1}].
+  \]
+\end{itemize}
+Define the $m + 1$ paths $Q_0 := S_0 \cdot L_1$, $Q_j := R_j \cdot \tilde{S}_j \cdot L_{j+1}$ ($1 \le j \le m-1$), and $Q_m := R_m \cdot \tilde{S}_m$.
+
+We verify edge-partition and simplicity. For Type~A, $E(C_j) = E(L_j) \sqcup E(R_j)$ and $E(\tilde{S}_j) = E(S_j)$; for Type~B, $E(C_j) \sqcup E(S_j) = E(L_j) \sqcup E(\tilde{S}_j)$. In Type~B, $P[v_j, z_j]$ and $P[b_j, v_{j+1}]$ are vertex-disjoint subpaths of $S_j$ ($z_j < b_j$), so $\tilde{S}_j$ is simple with $V(\tilde{S}_j) \subseteq V(S_j)$, and $z_j \notin V(C_j)$ makes $L_j$ simple. For any $Q_j = R_j \cdot \tilde{S}_j \cdot L_{j+1}$:
+\begin{enumerate}
+  \item $V(R_j) \cap V(\tilde{S}_j) \subseteq \{v_j\}$ (trivial if $R_j = \varnothing$; for Type~A, $x_j \notin V(S_j) = V(\tilde{S}_j)$).
+  \item $V(\tilde{S}_j) \cap V(L_{j+1}) = \{v_{j+1}\}$: $V(\tilde{S}_j) \subseteq P[v_j, v_{j+1}]$, while $v_{j+1}$ is the leftmost hit of $C_{j+1}$ on $P$ and (for Type~B) $z_{j+1} > v_{j+1}$.
+  \item $V(R_j) \cap V(L_{j+1}) = \varnothing$: trivial if $R_j = \varnothing$; for Type~A, $V(R_j) \setminus \{v_j\} = \{x_j\} \subseteq V(C_j)$ misses $V(C_{j+1})$ by vertex-disjointness and misses $z_{j+1}$ (if Type~B) by the definition of $\mathcal{M}'$.
+\end{enumerate}
+The boundary paths $Q_0, Q_m$ are checked identically (if $S_0 = \varnothing$, $Q_0 = L_1$; if $S_m = \varnothing$, $C_m$ cannot be Type~B, so $Q_m = R_m$). Summing over all $P \in \mathcal{P}$ yields $|\mathcal{P}| + |\mathcal{M}'|$ simple paths.
+\end{proof}
+
+\begin{theorem}[High-Degree Bulk Closure]\label{thm:high-deg}
+Let $G$ be any simple graph on $n$ vertices with $|V_{\ge D}(G)| \ge (1 - \beta)n$. For any integer $L_0 \ge 3$ with $M_0 := \frac{D - 6}{2} - \frac{L_0^2}{2} \ge 1$,
+\[
+  p(G) \le \left(\frac{5}{8} + \beta + \frac{1}{2 M_0} + \frac{3}{L_0 + 1}\right) n.
+\]
+In particular, at $L_0 = 1000$, $\beta = 10^{-3}$, and $D = 10^7$ ($M_0 = 4{,}499{,}997$),
+\[
+  p(G) < 0.6290\,n < \left(\frac{2}{3} - 0.0376\right) n.
+\]
+\end{theorem}
+
+\begin{proof}
+Apply Theorem~\ref{thm:lovasz} to decompose $E(G)$ into edge-disjoint paths $\mathcal{P}_0$ and cycles $\mathcal{C}_0$ with $|\mathcal{P}_0| + |\mathcal{C}_0| \le \lfloor n/2 \rfloor$. Repeatedly peel exact $4$-stars ($4$ cycles in $\mathcal{C}_0$ sharing a common vertex) into $\mathcal{C}_{\mathrm{peeled}}$ until every vertex lies on at most $3$ cycles of $\mathcal{C}_{\mathrm{rem}} := \mathcal{C}_0 \setminus \mathcal{C}_{\mathrm{peeled}}$. By Lemma~\ref{lem:4star}, each peeled $4$-star decomposes into at most $5$ paths, giving a path decomposition $\mathcal{P}_{\mathrm{peeled}}$ of $\mathcal{C}_{\mathrm{peeled}}$ with $|\mathcal{P}_{\mathrm{peeled}}| \le \frac{5}{4}|\mathcal{C}_{\mathrm{peeled}}|$. Set $\mathcal{P}^{(0)} := \mathcal{P}_0 \cup \mathcal{P}_{\mathrm{peeled}}$.
+
+Because every vertex lies on at most $3$ cycles of $\mathcal{C}_{\mathrm{rem}}$, we have $\deg_{\mathcal{C}_{\mathrm{rem}}}(v) \le 6$ for all $v \in V(G)$ and $|E(\mathcal{C}_{\mathrm{rem}})| \le 3n$. Consequently, every $v \in V_{\ge D}(G)$ has $\deg_{\mathcal{P}^{(0)}}(v) \ge D - 6$, and since paths in $\mathcal{P}^{(0)}$ are simple, $v$ lies on at least $d_0 := \frac{D - 6}{2}$ distinct paths of $\mathcal{P}^{(0)}$.
+
+Split $\mathcal{C}_{\mathrm{rem}} = \mathcal{C}_{\mathrm{short}} \sqcup \mathcal{C}_{\mathrm{long}}$, where $\mathcal{C}_{\mathrm{short}} := \{C \in \mathcal{C}_{\mathrm{rem}} : |C| \le L_0\}$. Then $|\mathcal{C}_{\mathrm{long}}| \le \frac{3n}{L_0 + 1}$. In the vertex-intersection graph $I(\mathcal{C}_{\mathrm{short}})$, each cycle has at most $L_0$ vertices and each vertex lies on at most $2$ other cycles of $\mathcal{C}_{\mathrm{short}}$, so $\Delta(I(\mathcal{C}_{\mathrm{short}})) \le 2 L_0$. Greedily color $I(\mathcal{C}_{\mathrm{short}})$ into $k \le 2 L_0 + 1$ independent sets (vertex-disjoint collections of cycles) $\mathcal{C}_{\mathrm{short}} = \mathcal{M}_1 \sqcup \dots \sqcup \mathcal{M}_k$.
+
+For $t = 1, \dots, k$, inductively $E(\mathcal{P}^{(t-1)}) \supseteq E(\mathcal{P}^{(0)})$ is edge-disjoint from $\mathcal{M}_t \cup \dots \cup \mathcal{M}_k$, so every $v \in V_{\ge D}(G)$ still lies on at least $d_0$ distinct paths of $\mathcal{P}^{(t-1)}$. Apply Lemma~\ref{lem:zsplit} to $(\mathcal{P}^{(t-1)}, \mathcal{M}_t)$ to obtain $\mathcal{M}_t' \subseteq \mathcal{M}_t$ and a path collection $\mathcal{P}^{(t)}$ covering $E(\mathcal{P}^{(t-1)}) \sqcup E(\mathcal{M}_t')$ with $|\mathcal{P}^{(t)}| = |\mathcal{P}^{(t-1)}| + |\mathcal{M}_t'|$ and $|\mathcal{M}_t \setminus \mathcal{M}_t'| \le b(\mathcal{M}_t) + |\mathcal{M}_t|/M_0$.
+
+Let $\mathcal{U} := \bigsqcup_{t=1}^k (\mathcal{M}_t \setminus \mathcal{M}_t')$. Each vertex of $V_{< D}(G)$ lies on at most $3$ cycles of $\mathcal{C}_{\mathrm{short}}$ and each cycle has at least $3$ vertices, so $\sum_{t=1}^k b(\mathcal{M}_t) \le \frac{3}{3}|V_{< D}(G)| \le \beta n$, giving $|\mathcal{U}| \le (\beta + \frac{1}{2 M_0})n$. Breaking each cycle in $\mathcal{U} \cup \mathcal{C}_{\mathrm{long}}$ into $2$ paths yields a path decomposition of $G$ of size
+\begin{align*}
+  |\mathcal{P}^{(k)}| + 2|\mathcal{U}| + 2|\mathcal{C}_{\mathrm{long}}|
+  &= |\mathcal{P}^{(0)}| + |\mathcal{C}_{\mathrm{short}}| + |\mathcal{U}| + 2|\mathcal{C}_{\mathrm{long}}| \\
+  &\le |\mathcal{P}_0| + \frac{5}{4}|\mathcal{C}_{\mathrm{peeled}}| + |\mathcal{C}_{\mathrm{short}}| + |\mathcal{C}_{\mathrm{long}}| + |\mathcal{U}| + |\mathcal{C}_{\mathrm{long}}| \\
+  &\le \frac{5}{4}\bigl(|\mathcal{P}_0| + |\mathcal{C}_0|\bigr) + |\mathcal{U}| + |\mathcal{C}_{\mathrm{long}}|
+  \le \left(\frac{5}{8} + \beta + \frac{1}{2 M_0} + \frac{3}{L_0 + 1}\right) n. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{remark}
+Peeling exact $5$-stars via Lemma~\ref{lem:cw22} instead of $4$-stars improves the leading constant of Theorem~\ref{thm:high-deg} from $\frac{5}{8} = 0.625$ to $\frac{3}{5} = 0.600$, yielding $p(G) < 0.606\,n$ at $(L_0, \beta, D) = (1000, 10^{-3}, 10^7)$.
+\end{remark}
+
+% ============================================================================
+\section{Proof of Theorem~\ref{thm:main} and Concluding Remarks}
+% ============================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $L_0 = 1000$, $\beta = 10^{-3}$, and $D = 10^7$. Let $M = M(D) = 12 D^3 (D+1)^2$, $\varepsilon_0 := \varepsilon(D, \beta) = \frac{10^{-3}}{24 D (D+1)^2 M^{2D-1}}$, and $N_0 := n_0(D, \beta) = 17{,}000$. Let $H$ be any connected Eulerian simple graph on $m \ge N_0$ vertices.
+\begin{itemize}
+  \item If $|V_{\le D}(H)| \ge \beta m$, Theorem~\ref{thm:27U} gives $p(H) \le (\frac{2}{3} - \varepsilon_0)m$.
+  \item Otherwise $|V_{\ge D}(H)| \ge |V_{\ge D+2}(H)| > (1 - \beta)m$, and Theorem~\ref{thm:high-deg} gives $p(H) < 0.6290\,m < (\frac{2}{3} - \varepsilon_0)m$.
+\end{itemize}
+Thus every connected Eulerian simple graph $H$ on $m \ge N_0$ vertices satisfies $p(H) \le (\frac{2}{3} - \varepsilon_0)m$. Applying Theorem~\ref{thm:step0}, every connected simple graph $G$ on $n \ge N_0$ vertices satisfies $p(G) \le (\frac{2}{3} - \frac{\varepsilon_0}{4})n + 1$. Setting $\varepsilon := \frac{\varepsilon_0}{5}$ and $n_0 := \max(N_0, \lceil 5/\varepsilon \rceil) = \lceil 5/\varepsilon \rceil$, we have $1 \le \frac{\varepsilon_0}{20}n$ for all $n \ge n_0$, and hence
+\[
+  p(G) \le \left(\frac{2}{3} - \frac{\varepsilon_0}{4} + \frac{\varepsilon_0}{20}\right) n = \left(\frac{2}{3} - \varepsilon\right) n. \qedhere
+\]
+\end{proof}
+
+\subsection{Concluding Remarks}
+
+Although our explicit constant $\varepsilon$ is driven by the doubly-exponential tower $M(D)^{2D-1}$ in Theorem~\ref{thm:27U}'s dyadic buffer-layer pigeonhole step, the High-Degree Bulk Engine (Theorem~\ref{thm:high-deg}) already achieves $p(G) < 0.606\,n$ (with $5$-stars) or $0.629\,n$ (with $4$-stars). Any strengthening of the bounded-degree-mass regime—particularly replacing the greedy $2$-step independent set in Theorem~\ref{thm:27U} by a multi-vertex batch decomposition or improving the universal $V_2$ constant beyond $\frac{2}{51}$—would directly sharpen the global constant $\varepsilon$ toward $\frac{3}{5}n$ and ultimately toward Gallai's conjectured $\lceil n/2 \rceil$.
+
+\begin{thebibliography}{9}
+
+\bibitem{ChuFanLiu2021}
+X.~Chu, G.~Fan, and Q.~Liu,
+\emph{On Gallai's conjecture for graphs with maximum degree $6$},
+Discrete Math.\ \textbf{344} (2021), 112212.
+
+\bibitem{ChuFanZhou2022}
+X.~Chu, G.~Fan, and C.~Zhou,
+\emph{Path decompositions of triangle-free graphs},
+Discrete Math.\ \textbf{345} (2022), 112866,
+\href{https://doi.org/10.1016/j.disc.2022.112866}{doi:10.1016/j.disc.2022.112866}.
+
+\bibitem{ChuWang2025}
+X.~Chu and Y.~Wang,
+\emph{Path decompositions of graphs with triangles at distance at least $3$},
+preprint (2025),
+\href{https://arxiv.org/abs/2510.12806}{arXiv:2510.12806}.
+
+\bibitem{DeanKouider2000}
+N.~Dean and M.~Kouider,
+\emph{Gallai's conjecture for disconnected graphs},
+Discrete Math.\ \textbf{213} (2000), 43--54,
+\href{https://www.researchgate.net/publication/220191523_Gallai's_conjecture_for_disconnected_graphs}{ResearchGate}.
+
+\bibitem{GiraoEtAl2021}
+A.~Gir\~ao, B.~Granet, D.~K\"uhn, A.~Lo, and D.~Osthus,
+\emph{Path decompositions of tournaments and dense graphs},
+Proc.\ Lond.\ Math.\ Soc.\ (2021),
+\href{https://arxiv.org/html/1911.05501v2}{arXiv:1911.05501}.
+
+\bibitem{HardingMcGuinness2014}
+P.~Harding and S.~McGuinness,
+\emph{Gallai's conjecture for graphs of girth at least four},
+J.\ Graph Theory \textbf{75} (2014), 256--274,
+\href{https://faculty.tru.ca/smcguinness/gallaipaper3.pdf}{PDF}.
+
+\bibitem{Lovasz1968}
+L.~Lov\'asz,
+\emph{On covering of graphs},
+in \emph{Theory of Graphs (Proc.\ Colloq., Tihany, 1966)}, Academic Press, New York (1968), pp.~231--236.
+
+\bibitem{Yan1998}
+L.~Yan,
+\emph{On path decompositions of graphs},
+Ph.D.\ thesis, Arizona State University (1998).
+
+\end{thebibliography}
+
+\end{document}

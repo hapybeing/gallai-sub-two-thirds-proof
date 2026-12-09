@@ -1,21 +1,18 @@
 cff-version: 1.2.0
-message: "If you cite this proof or verification suite, please cite it as below."
-type: software
-title: "A Universal Sub-Two-Thirds Path Decomposition Bound for Connected Graphs"
-version: "1.0.0"
-doi: "10.5281/zenodo.24948081"
+message: "If you cite or reference this preprint, please use the metadata below."
+type: article
+title: "An Unconditional Sub-2/3 Bound for Gallai's Path Decomposition Conjecture"
 authors:
   - family-names: "Kumar"
     given-names: "Gaurang"
-    email: "gaurangk.inbox@gmail.com"
     affiliation: "Independent Researcher, Bhagalpur, India"
-date-released: "2026-12-07"
-license: MIT
+date-released: "2026-12-09"
+version: "1.0.0"
 repository-code: "https://github.com/hapybeing/gallai-sub-two-thirds-proof"
-url: "https://doi.org/10.5281/zenodo.24948081"
 keywords:
-  - Gallai's conjecture
-  - path decomposition
-  - cycle flowers
-  - graph theory
-  - Erdos Problem 583
+  - "Gallai's conjecture"
+  - "path decomposition"
+  - "Erdos problem 583"
+  - "graph theory"
+  - "extremal combinatorics"
+abstract: "We prove unconditionally and without computer assistance that there exist explicit absolute constants epsilon > 0 and n_0 such that every connected simple graph G on n >= n_0 vertices can be decomposed into at most (2/3 - epsilon)n edge-disjoint simple paths, breaking the universal floor(2n/3) bound of Yan (1998) and Dean-Kouider (2000) for Gallai's Path Decomposition Conjecture (Erdos Problem #583)."
